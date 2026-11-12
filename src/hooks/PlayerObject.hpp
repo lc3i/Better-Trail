@@ -40,7 +40,7 @@ class $modify(ProPlayerObject, PlayerObject) {
     void killFakeTrail();
     void justDied();
 
-    void updateSettings();
+    void applyAllSettings();
     void updateTrailColor();
     void updateSolidTrail();
     void updateTrailSize();

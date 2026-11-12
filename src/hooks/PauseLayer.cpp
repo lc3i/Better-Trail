@@ -5,7 +5,13 @@
 void ProPauseLayer::customSetup() {
     PauseLayer::customSetup();
 
-    if (!getSetting<"button-in-pause-menu", bool>()) {
+    if (!getSettingFast<"button-in-pause-menu", bool>()) {
+        return;
+    }
+
+    auto menu = m_layer->getChildByID("left-button-menu");
+
+    if (!menu) {
         return;
     }
 
@@ -31,17 +37,13 @@ void ProPauseLayer::customSetup() {
 
     auto spr = CircleButtonSprite::create(container, CircleBaseColor::Green, CircleBaseSize::Medium);
     spr->setScale(0.7f);
-    
+
     auto btn = Button::createWithNode(spr, [](Button*) {
         toggleSettingsPopup();
     });
+    btn->setScale(0.8385f);
     btn->setID("button"_spr);
 
-    if (auto menu = getChildByID("left-button-menu")) {
-        menu->addChild(btn);
-        menu->updateLayout();
-    } else {
-        addChild(btn);
-        btn->setPosition({43, 278});
-    }
+    menu->addChild(btn);
+    menu->updateLayout();
 }

@@ -1,10 +1,22 @@
 #pragma once
 
-using namespace geode::prelude;
-
 #include <Geode/ui/GeodeUI.hpp>
 
-inline Popup*& getPopup() {
+using namespace geode::prelude;
+
+template <string::ConstexprString S, typename T>
+const T& getSettingFast() {
+    static T value = (
+        listenForSettingChanges<T>(S.data(), [](T val) {
+            value = val;
+        }),
+        Mod::get()->getSettingValue<T>(S.data())
+    );
+
+    return value;
+}
+
+inline auto& getPopup() {
     static Popup* s_modPopup = nullptr;
     return s_modPopup;
 }
@@ -13,7 +25,7 @@ static void toggleSettingsPopup() {
     auto& s_modPopup = getPopup();
 
     if (!s_modPopup) {
-        s_modPopup = geode::openSettingsPopup(Mod::get(), false);
+        s_modPopup = openSettingsPopup(Mod::get(), false);
         return;
     }
 
@@ -26,7 +38,7 @@ static void toggleSettingsPopup() {
         }
     }
 
-    s_modPopup = geode::openSettingsPopup(Mod::get(), false);
+    s_modPopup = openSettingsPopup(Mod::get(), false);
 }
 
 static void setHookEnabled(std::string_view name, bool enabled) {
@@ -36,16 +48,4 @@ static void setHookEnabled(std::string_view name, bool enabled) {
             break;
         }
     }
-}
-
-template <string::ConstexprString S, typename T>
-const T& getSetting() {
-    static T value = (
-        listenForSettingChanges<T>(S.data(), [](T val) {
-            value = val;
-        }),
-        Mod::get()->getSettingValue<T>(S.data())
-    );
-
-    return value;
 }

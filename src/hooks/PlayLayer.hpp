@@ -6,7 +6,7 @@
 
 class $modify(ProPlayLayer, PlayLayer) {
 
-    void updateSettings();
+    void applyPlayerSettings();
 
     $override
     void setupHasCompleted();

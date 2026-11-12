@@ -1,10 +1,10 @@
 {
-	"geode": "5.5.2",
+	"geode": "6.0.0-alpha.1",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "p4vkfr.better_trail",
 	"name": "Better Trail",
@@ -16,11 +16,350 @@
 	"links": {
 		"source": "https://github.com/P4vkiFR/Better-Trail"
 	},
+	"dependencies": {
+		"geode.node-ids": ">=1.23.3"
+	},
 	"description": "Add a Wave Trail to all gamemodes!",
 	"settings": {
-		"settings-category": {
+		"enable-wave-trail-title": {
+			"name": "Enable Wave Trail",
 			"type": "title",
-			"name": "Settings"
+			"description": "Whether to enable the default Wave Trail or not."
+		},
+		"enable-wave-trail": {
+			"type": "custom:enable-wave-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-wave-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-ship-trail-title": {
+			"name": "Enable Ship Trail",
+			"type": "title",
+			"description": "Makes it so that the Ship gamemode has a Wave Trail."
+		},
+		"enable-ship-trail": {
+			"type": "custom:enable-ship-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-ship-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-ufo-trail-title": {
+			"name": "Enable UFO Trail",
+			"type": "title",
+			"description": "Makes it so that the UFO gamemode has a Wave Trail."
+		},
+		"enable-ufo-trail": {
+			"type": "custom:enable-ufo-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-ufo-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-swing-trail-title": {
+			"name": "Enable Swing Trail",
+			"type": "title",
+			"description": "Makes it so that the Swing gamemode has a Wave Trail."
+		},
+		"enable-swing-trail": {
+			"type": "custom:enable-swing-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-swing-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-cube-trail-title": {
+			"name": "Enable Cube Trail",
+			"type": "title",
+			"description": "Makes it so that the Cube gamemode has a Wave Trail."
+		},
+		"enable-cube-trail": {
+			"type": "custom:enable-cube-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-cube-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-ball-trail-title": {
+			"name": "Enable Ball Trail",
+			"type": "title",
+			"description": "Makes it so that the Ball gamemode has a Wave Trail."
+		},
+		"enable-ball-trail": {
+			"type": "custom:enable-ball-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-ball-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-robot-trail-title": {
+			"name": "Enable Robot Trail",
+			"type": "title",
+			"description": "Makes it so that the Robot gamemode has a Wave Trail."
+		},
+		"enable-robot-trail": {
+			"type": "custom:enable-robot-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-robot-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"enable-spider-trail-title": {
+			"name": "Enable Spider Trail",
+			"type": "title",
+			"description": "Makes it so that the Spider gamemode has a Wave Trail."
+		},
+		"enable-spider-trail": {
+			"type": "custom:enable-spider-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-enable-spider-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"trail-in-platformer-title": {
+			"name": "Enable Trail In Platformer",
+			"type": "title",
+			"description": "Enable Wave Trail in Platformer Mode."
+		},
+		"trail-in-platformer": {
+			"type": "custom:trail-in-platformer",
+			"name": "",
+			"default": ""
+		},
+		"separate-trail-in-platformer": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"trail-color-title": {
+			"name": "Trail Color",
+			"type": "title",
+			"description": "Enable color override for the Wave Trail (will override main and secondary player trail colors)."
+		},
+		"trail-color": {
+			"type": "custom:trail-color",
+			"name": "",
+			"default": ""
+		},
+		"separate-trail-color": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"trail-rgb-title": {
+			"name": "Trail RGB",
+			"type": "title",
+			"description": "Enable trail RGB."
+		},
+		"trail-rgb": {
+			"type": "custom:trail-rgb",
+			"name": "",
+			"default": ""
+		},
+		"separate-trail-rgb": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"solid-wave-trail-title": {
+			"name": "Solid Wave Trail",
+			"type": "title",
+			"description": "Makes the Wave Trail a solid color instead of it blending with the background and being glowy."
+		},
+		"solid-wave-trail": {
+			"type": "custom:solid-wave-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-solid-wave-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"trail-size-title": {
+			"name": "Trail Size",
+			"type": "title",
+			"description": "The size the Wave Trail will have, by default, 10."
+		},
+		"trail-size": {
+			"type": "custom:trail-size",
+			"name": "",
+			"default": ""
+		},
+		"separate-trail-size": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"disable-pulse-title": {
+			"name": "Disable Pulse",
+			"type": "title",
+			"description": "Disable Wave Trail pulsing to the song."
+		},
+		"disable-pulse": {
+			"type": "custom:disable-pulse",
+			"name": "",
+			"default": ""
+		},
+		"separate-disable-pulse": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"use-main-player-color-title": {
+			"name": "Use Main Player Color",
+			"type": "title",
+			"description": "Whether or not to use the player's main color for the Wave Trail."
+		},
+		"use-main-player-color": {
+			"type": "custom:use-main-player-color",
+			"name": "",
+			"default": ""
+		},
+		"separate-use-main-player-color": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"use-secondary-player-color-title": {
+			"name": "Use Secondary Player Color",
+			"type": "title",
+			"description": "Whether or not to use the player's secondary color for the Wave Trail."
+		},
+		"use-secondary-player-color": {
+			"type": "custom:use-secondary-player-color",
+			"name": "",
+			"default": ""
+		},
+		"separate-use-secondary-player-color": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"use-glow-player-color-title": {
+			"name": "Use Glow Player Color",
+			"type": "title",
+			"description": "Whether or not to use the player's glow color for the Wave Trail."
+		},
+		"use-glow-player-color": {
+			"type": "custom:use-glow-player-color",
+			"name": "",
+			"default": ""
+		},
+		"separate-use-glow-player-color": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"hide-regular-trail-title": {
+			"name": "Hide regular trail",
+			"type": "title",
+			"description": "Hides regular trail if wave trail is enabled."
+		},
+		"hide-regular-trail": {
+			"type": "custom:hide-regular-trail",
+			"name": "",
+			"default": ""
+		},
+		"separate-hide-regular-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"hide-particles-title": {
+			"name": "Hide particles",
+			"type": "title",
+			"description": "Hides particles if wave trail is enabled."
+		},
+		"hide-particles": {
+			"type": "custom:hide-particles",
+			"name": "",
+			"default": ""
+		},
+		"separate-hide-particles": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"do-offset-title": {
+			"name": "Do Offset Trails",
+			"type": "title",
+			"description": "Adds an offset to the Wave Trail in Ship and UFO gamemodes so that it looks more real."
+		},
+		"do-offset": {
+			"type": "custom:do-offset",
+			"name": "",
+			"default": ""
+		},
+		"separate-do-offset": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"length-limit-title": {
+			"name": "Trail Length Limit",
+			"type": "title",
+			"description": "The length limit the wave trail will have on the rest of gamemodes (not wave one)."
+		},
+		"length-limit": {
+			"type": "custom:length-limit",
+			"name": "",
+			"default": ""
+		},
+		"separate-length-limit": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"point-threshold-title": {
+			"name": "Trail Point Threshold",
+			"type": "title",
+			"description": "How often the trail will add a new trail point."
+		},
+		"point-threshold": {
+			"type": "custom:point-threshold",
+			"name": "",
+			"default": ""
+		},
+		"separate-point-threshold": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"settings-menu-title": {
+			"name": "Settings Menu",
+			"type": "title"
+		},
+		"button-in-pause-menu": {
+			"type": "bool",
+			"name": "Button In Pause Menu",
+			"default": true,
+			"description": "Whether or not to show the Wave Trail settings button in the pause menu."
 		},
 		"open-menu": {
 			"name": "Open menu",
@@ -31,182 +370,6 @@
 				"win",
 				"mac"
 			]
-		},
-		"button-in-pause-menu": {
-			"type": "bool",
-			"name": "Button In Pause Menu",
-			"default": true,
-			"description": "Whether or not to show the Wave Trail settings button in the pause menu."
-		},
-		"gamemodes-category": {
-			"type": "title",
-			"name": "Gamemodes"
-		},
-		"enable-wave-trail": {
-			"type": "bool",
-			"name": "Enable Wave Trail",
-			"default": true,
-			"description": "Whether to enable the default Wave Trail or not."
-		},
-		"enable-ship-trail": {
-			"type": "bool",
-			"name": "Enable Ship Trail",
-			"default": true,
-			"description": "Makes it so that the Ship gamemode has a Wave Trail."
-		},
-		"enable-ufo-trail": {
-			"type": "bool",
-			"name": "Enable UFO Trail",
-			"default": true,
-			"description": "Makes it so that the UFO gamemode has a Wave Trail."
-		},
-		"enable-swing-trail": {
-			"type": "bool",
-			"name": "Enable Swing Trail",
-			"default": true,
-			"description": "Makes it so that the Swing gamemode has a Wave Trail."
-		},
-		"enable-cube-trail": {
-			"type": "bool",
-			"name": "Enable Cube Trail",
-			"default": false,
-			"description": "Makes it so that the Cube gamemode has a Wave Trail."
-		},
-		"enable-ball-trail": {
-			"type": "bool",
-			"name": "Enable Ball Trail",
-			"default": false,
-			"description": "Makes it so that the Ball gamemode has a Wave Trail."
-		},
-		"enable-robot-trail": {
-			"type": "bool",
-			"name": "Enable Robot Trail",
-			"default": false,
-			"description": "Makes it so that the Robot gamemode has a Wave Trail."
-		},
-		"enable-spider-trail": {
-			"type": "bool",
-			"name": "Enable Spider Trail",
-			"default": false,
-			"description": "Makes it so that the Spider gamemode has a Wave Trail."
-		},
-		"trail-in-platformer": {
-			"type": "bool",
-			"name": "Enable Trail In Platformer",
-			"default": false,
-			"description": "Enable Wave Trail in Platformer Mode."
-		},
-		"trail-settings-category": {
-			"type": "title",
-			"name": "Trail Settings"
-		},
-		"enable-trail-color": {
-			"type": "bool",
-			"name": "Enable Trail Color",
-			"default": false,
-			"description": "Enable color override for the Wave Trail (will override main and secondary player trail colors)."
-		},
-		"trail-color": {
-			"type": "color",
-			"name": "Trail Color",
-			"default": [255, 255, 255],
-			"description": "Color override for the Wave Trail."
-		},
-		"enable-trail-rgb": {
-			"type": "bool",
-			"name": "Enable Trail RGB",
-			"default": false,
-			"description": "Enable trail RGB."
-		},
-		"trail-rgb-duration": {
-			"type": "float",
-			"name": "Trail RGB Duration",
-			"default": 5.0,
-			"min": 0.1,
-			"description": "The loop duration of the Trail RGB.",
-			"enable-if": "enable-trail-rgb"
-		},
-		"trail-rgb-saturation": {
-			"type": "float",
-			"name": "Trail RGB Saturation",
-			"default": 1.0,
-			"min": 0.1,
-			"max": 1.0,
-			"control": {
-				"arrow-step": 0.1
-			},
-			"description": "The saturation of the Trail RGB.",
-			"enable-if": "enable-trail-rgb"
-		},
-		"solid-wave-trail": {
-			"type": "bool",
-			"name": "Solid Wave Trail",
-			"default": false,
-			"description": "Makes the Wave Trail a solid color instead of it blending with the background and being glowy."
-		},
-		"trail-size": {
-			"type": "float",
-			"name": "Trail Size",
-			"default": 10.0,
-			"min": 1.0,
-			"max": 75.0,
-			"description": "The size the Wave Trail will have, by default, 10."
-		},
-		"disable-pulse": {
-			"type": "bool",
-			"name": "Disable Pulse",
-			"default": false,
-			"description": "Disable Wave Trail pulsing to the song."
-		},
-		"use-main-player-color": {
-			"type": "bool",
-			"name": "Use Main Player Color",
-			"default": false,
-			"description": "Whether or not to use the player's main color for the Wave Trail."
-		},
-		"use-secondary-player-color": {
-			"type": "bool",
-			"name": "Use Secondary Player Color",
-			"default": false,
-			"description": "Whether or not to use the player's secondary color for the Wave Trail."
-		},
-		"use-glow-player-color": {
-			"type": "bool",
-			"name": "Use Glow Player Color",
-			"default": false,
-			"description": "Whether or not to use the player's glow color for the Wave Trail."
-		},
-		"hide-regular-trail": {
-			"type": "bool",
-			"name": "Hide regular trail",
-			"default": true,
-			"description": "Hides regular trail if wave trail is enabled."
-		},
-		"hide-particles": {
-			"type": "bool",
-			"name": "Hide particles",
-			"default": false,
-			"description": "Hides particles if wave trail is enabled."
-		},
-		"do-offset": {
-			"type": "bool",
-			"name": "Do Offset Trails",
-			"default": true,
-			"description": "Adds an offset to the Wave Trail in Ship and UFO gamemodes so that it looks more real."
-		},
-		"length-limit": {
-			"type": "int",
-			"name": "Trail Length Limit",
-			"description": "The length limit the wave trail will have on the rest of gamemodes (not wave one).",
-			"default": 300,
-			"min": 20
-		},
-		"point-threshold": {
-			"type": "float",
-			"name": "Trail Point Threshold",
-			"description": "How often the trail will add a new trail point.",
-			"default": 1.0,
-			"min": 0.0
 		}
 	}
 }

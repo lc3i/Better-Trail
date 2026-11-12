@@ -1,5 +1,28 @@
 #include "PlayerObject.hpp"
 
+#include "settings/EnableWaveTrail.hpp"
+#include "settings/EnableShipTrail.hpp"
+#include "settings/EnableUfoTrail.hpp"
+#include "settings/EnableSwingTrail.hpp"
+#include "settings/EnableCubeTrail.hpp"
+#include "settings/EnableBallTrail.hpp"
+#include "settings/EnableRobotTrail.hpp"
+#include "settings/EnableSpiderTrail.hpp"
+#include "settings/TrailInPlatformer.hpp"
+#include "settings/TrailColor.hpp"
+#include "settings/TrailRGB.hpp"
+#include "settings/SolidWaveTrail.hpp"
+#include "settings/TrailSize.hpp"
+#include "settings/DisablePulse.hpp"
+#include "settings/UseMainPlayerColor.hpp"
+#include "settings/UseSecondaryPlayerColor.hpp"
+#include "settings/UseGlowPlayerColor.hpp"
+#include "settings/HideRegularTrail.hpp"
+#include "settings/HideParticles.hpp"
+#include "settings/DoOffset.hpp"
+#include "settings/LengthLimit.hpp"
+#include "settings/PointThreshold.hpp"
+
 ProPlayerObject::Fields::Fields() {
     megahackLoaded = Loader::get()->isModLoaded("absolllute.megahack");
 }
@@ -15,15 +38,17 @@ bool ProPlayerObject::isCube() {
 }
 
 bool ProPlayerObject::isTrailEnabled(bool ignoreWave) {
+    auto player1 = this->isPlayer1();
+
     return (m_isDart && !ignoreWave)
-        || (m_isShip && getSetting<"enable-ship-trail", bool>())
-        || (m_isBird && getSetting<"enable-ufo-trail", bool>())
-        || (m_isSwing && getSetting<"enable-swing-trail", bool>())
-        || (m_isRobot && getSetting<"enable-robot-trail", bool>())
-        || (m_isSpider && getSetting<"enable-spider-trail", bool>())
-        || (m_isBall && getSetting<"enable-ball-trail", bool>())
-        || (isCube() && getSetting<"enable-cube-trail", bool>());
-    }
+        || (m_isShip && getSettingFast<"enable-ship-trail", EnableShipTrail>().get(player1))
+        || (m_isBird && getSettingFast<"enable-ufo-trail", EnableUfoTrail>().get(player1))
+        || (m_isSwing && getSettingFast<"enable-swing-trail", EnableSwingTrail>().get(player1))
+        || (m_isRobot && getSettingFast<"enable-robot-trail", EnableRobotTrail>().get(player1))
+        || (m_isSpider && getSettingFast<"enable-spider-trail", EnableSpiderTrail>().get(player1))
+        || (m_isBall && getSettingFast<"enable-ball-trail", EnableBallTrail>().get(player1))
+        || (isCube() && getSettingFast<"enable-cube-trail", EnableCubeTrail>().get(player1));
+}
 
 bool ProPlayerObject::isPointOffscreen(const CCPoint& point) {
     auto winSize = CCDirector::get()->getWinSize();
@@ -141,13 +166,14 @@ void ProPlayerObject::justDied() {
     spawnFakeTrail(0.2f);
 }
 
-void ProPlayerObject::updateSettings() {
+void ProPlayerObject::applyAllSettings() {
     auto f = m_fields.self();
-    
-    if (getSetting<"enable-trail-rgb", bool>() && !f->didScheduleUpdate) {
+    auto rgbEnabled = getSettingFast<"trail-rgb", TrailRGB>().get(this->isPlayer1()).enabled;
+
+    if (rgbEnabled && !f->didScheduleUpdate) {
         schedule(schedule_selector(ProPlayerObject::updateTrailRGB));
         f->didScheduleUpdate = true;
-    } else if (!getSetting<"enable-trail-rgb", bool>() && f->didScheduleUpdate) {
+    } else if (!rgbEnabled && f->didScheduleUpdate) {
         unschedule(schedule_selector(ProPlayerObject::updateTrailRGB));
         f->didScheduleUpdate = false;
     }
@@ -159,7 +185,7 @@ void ProPlayerObject::updateSettings() {
     updateNewTrail();
     updateTrailColor();
 
-    m_waveTrail->setVisible(getSetting<"enable-wave-trail", bool>());
+    m_waveTrail->setVisible(getSettingFast<"enable-wave-trail", EnableWaveTrail>().get(this->isPlayer1()));
 
     copyTrailProperties(f->newTrail);
 
@@ -167,33 +193,34 @@ void ProPlayerObject::updateSettings() {
 }
 
 void ProPlayerObject::updateTrailColor() {
-    if (getSetting<"enable-trail-rgb", bool>()) {
+    auto player1 = this->isPlayer1();
+
+    if (getSettingFast<"trail-rgb", TrailRGB>().get(player1).enabled) {
         return;
     }
 
     auto f = m_fields.self();
+    const auto& colorConfig = getSettingFast<"trail-color", TrailColor>().get(player1);
+    auto useMain = getSettingFast<"use-main-player-color", UseMainPlayerColor>().get(player1);
+    auto useSecondary = getSettingFast<"use-secondary-player-color", UseSecondaryPlayerColor>().get(player1);
+    auto useGlow = getSettingFast<"use-glow-player-color", UseGlowPlayerColor>().get(player1);
 
-    if (
-        getSetting<"enable-trail-color", bool>()
-        || getSetting<"use-main-player-color", bool>()
-        || getSetting<"use-secondary-player-color", bool>()
-        || getSetting<"use-glow-player-color", bool>()
-    ) {
+    if (colorConfig.enabled || useMain || useSecondary || useGlow) {
         if (!f->didSetColor) {
             f->didSetColor = true;
             f->originalColor = m_waveTrail->getColor();
         }
-        
+
         auto gm = GameManager::get();
         auto color = ccColor3B{};
 
-        if (getSetting<"enable-trail-color", bool>()) {
-            color = getSetting<"trail-color", ccColor3B>();
-        } else if (getSetting<"use-main-player-color", bool>()) {
+        if (colorConfig.enabled) {
+            color = colorConfig.color;
+        } else if (useMain) {
             color = gm->colorForIdx(m_isSecondPlayer ? gm->getPlayerColor2() : gm->getPlayerColor());
-        } else if (getSetting<"use-secondary-player-color", bool>()) {
+        } else if (useSecondary) {
             color = gm->colorForIdx(m_isSecondPlayer ? gm->getPlayerColor() : gm->getPlayerColor2());
-        } else if (getSetting<"use-glow-player-color", bool>()) {
+        } else if (useGlow) {
             color = gm->colorForIdx(gm->getPlayerGlowColor());
         }
 
@@ -205,8 +232,9 @@ void ProPlayerObject::updateTrailColor() {
 
 void ProPlayerObject::updateSolidTrail() {
     auto f = m_fields.self();
+    auto player1 = this->isPlayer1();
 
-    if (getSetting<"solid-wave-trail", bool>()) {
+    if (getSettingFast<"solid-wave-trail", SolidWaveTrail>().get(player1)) {
         if (!f->didSetSolid) {
             f->didSetSolid = true;
             f->originalBlendFunc = m_waveTrail->getBlendFunc();
@@ -219,7 +247,7 @@ void ProPlayerObject::updateSolidTrail() {
         f->didSetSolid = false;
         m_waveTrail->setBlendFunc(f->originalBlendFunc);
         m_waveTrail->m_isSolid = f->wasSolid;
-    } else if (getSetting<"enable-trail-color", bool>() && m_waveTrail->getColor() == ccColor3B{0, 0, 0}) {
+    } else if (getSettingFast<"trail-color", TrailColor>().get(player1).enabled && m_waveTrail->getColor() == ccColor3B{0, 0, 0}) {
         m_waveTrail->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
         m_waveTrail->m_isSolid = false;
     }
@@ -229,31 +257,31 @@ void ProPlayerObject::updateSolidTrail() {
 
 void ProPlayerObject::updateTrailSize() {
     auto f = m_fields.self();
-    auto value = getSetting<"trail-size", float>();
+    const auto& config = getSettingFast<"trail-size", TrailSize>().get(this->isPlayer1());
 
-    if (value != 10.f) {
+    if (config.enabled && config.size != 10.f) {
         if (!f->didSetSize) {
             f->didSetSize = true;
             f->originalSize = m_waveTrail->m_waveSize;
         }
 
-        m_waveTrail->m_waveSize = value / 10.f * m_vehicleSize;
+        m_waveTrail->m_waveSize = config.size / 10.f * m_vehicleSize;
     } else if (f->didSetSize) {
         f->didSetSize = false;
         m_waveTrail->m_waveSize = f->originalSize;
     }
-    
+
     copyTrailProperties(f->newTrail);
 }
 
 void ProPlayerObject::updateTrailPulse() {
-    if (getSetting<"disable-pulse", bool>()) {
+    if (getSettingFast<"disable-pulse", DisablePulse>().get(this->isPlayer1())) {
         m_waveTrail->m_pulseSize = 1.4f;
     }
 }
 
 void ProPlayerObject::updateRegularTrail() {
-    auto doHide = getSetting<"hide-regular-trail", bool>() && isTrailEnabled();
+    auto doHide = getSettingFast<"hide-regular-trail", HideRegularTrail>().get(this->isPlayer1()) && isTrailEnabled();
 
     if (!doHide) {
         auto f = m_fields.self();
@@ -274,7 +302,7 @@ void ProPlayerObject::updateRegularTrail() {
 }
 
 void ProPlayerObject::updateParticles() {
-    auto doHide = getSetting<"hide-particles", bool>() && isTrailEnabled();
+    auto doHide = getSettingFast<"hide-particles", HideParticles>().get(this->isPlayer1()) && isTrailEnabled();
 
     m_playerGroundParticles->setVisible(!doHide);
     m_trailingParticles->setVisible(!doHide);
@@ -291,12 +319,13 @@ void ProPlayerObject::updateParticles() {
 
 void ProPlayerObject::updateNewTrail(float dt) {
     auto f = m_fields.self();
+    auto player1 = this->isPlayer1();
 
     if (f->megahackLoaded) {
         updateTrailColor();
     }
 
-    if (m_isPlatformer && !getSetting<"trail-in-platformer", bool>()) {
+    if (m_isPlatformer && !getSettingFast<"trail-in-platformer", TrailInPlatformer>().get(player1)) {
         if (f->fakeTrail) {
             killFakeTrail();
         }
@@ -324,7 +353,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
                 f->fakeTrail->m_pointArray->removeObject(pointNode, true);
             }
         }
-        
+
         if (f->fakeTrail->m_pointArray->count() <= 0) {
             killFakeTrail();
         } else {
@@ -374,7 +403,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
         f->newTrail->m_pointArray->removeAllObjects();
         f->newTrail->clear();
 
-        if (getSetting<"enable-wave-trail", bool>()) {
+        if (getSettingFast<"enable-wave-trail", EnableWaveTrail>().get(player1)) {
             for (auto pointNode : CCArrayExt<PointNode*>(m_waveTrail->m_pointArray)) {
                 f->newTrail->addPoint(pointNode->m_point);
             }
@@ -385,7 +414,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
     CCPoint position = getPosition();
 
-    if ((m_isShip || m_isBird) && getSetting<"do-offset", bool>()) {
+    if ((m_isShip || m_isBird) && getSettingFast<"do-offset", DoOffset>().get(player1)) {
         position = m_gameLayer->m_objectLayer->convertToNodeSpaceAR(
             m_vehicleSprite->convertToWorldSpaceAR(
                 (m_isShip ? CCPoint{-6.f, -4.f} : CCPoint{0, -2.45f}) * m_vehicleSize
@@ -398,7 +427,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
     if (f->newTrail->m_pointArray->count() > 0) {
         auto lastPoint = static_cast<PointNode*>(m_isGoingLeft ? f->newTrail->m_pointArray->firstObject() : f->newTrail->m_pointArray->lastObject());
 
-        if (ccpDistance(lastPoint->m_point, position) <= getSetting<"point-threshold", float>()) {
+        if (ccpDistance(lastPoint->m_point, position) <= getSettingFast<"point-threshold", PointThreshold>().get(player1).threshold) {
             doAdd = false;
         }
     }
@@ -418,14 +447,14 @@ void ProPlayerObject::updateNewTrail(float dt) {
         f->newTrail->m_currentPoint = position;
     }
 
-    while (f->newTrail->m_pointArray->count() > getSetting<"length-limit", int>()) {
+    while (f->newTrail->m_pointArray->count() > getSettingFast<"length-limit", LengthLimit>().get(player1).limit) {
         if (m_isGoingLeft) {
             f->newTrail->m_pointArray->removeFirstObject(true);
         } else {
             f->newTrail->m_pointArray->removeLastObject(true);
         }
     }
-    
+
     auto pointArray = CCArrayExt<PointNode*>(f->newTrail->m_pointArray);
 
     for (int i = 0; i < pointArray.size() - 1; i++) {
@@ -434,17 +463,19 @@ void ProPlayerObject::updateNewTrail(float dt) {
             f->newTrail->m_pointArray->removeObject(pointNode, true);
         }
     }
-    
+
     f->newTrail->updateStroke(dt);
 }
 
 void ProPlayerObject::updateTrailRGB(float dt) {
-    if (!getSetting<"enable-trail-rgb", bool>()) {
+    const auto& config = getSettingFast<"trail-rgb", TrailRGB>().get(this->isPlayer1());
+
+    if (!config.enabled) {
         return;
     }
 
     auto f = m_fields.self();
-    auto duration = getSetting<"trail-rgb-duration", float>();
+    auto duration = 5.f / config.speed;
 
     f->rgbTime += dt;
 
@@ -457,7 +488,7 @@ void ProPlayerObject::updateTrailRGB(float dt) {
     auto r = clampf(std::abs(6.f * t - 3.f) - 1.f, 0.f, 1.f);
     auto g = clampf(2.f - std::abs(6.f * t - 2.f), 0.f, 1.f);
     auto b = clampf(2.f - std::abs(6.f * t - 4.f), 0.f, 1.f);
-    auto pastel = 1.f - getSetting<"trail-rgb-saturation", float>();
+    auto pastel = 1.f - config.saturation;
 
     r = r + (1.f - r) * pastel;
     g = g + (1.f - g) * pastel;

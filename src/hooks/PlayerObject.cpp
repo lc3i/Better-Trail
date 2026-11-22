@@ -459,10 +459,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
     if (m_isGoingLeft) {
         if (doAdd) {
-            auto node = new PointNode();
-            node->init(position);
-            node->autorelease();
-            
+            auto node = PointNode::create(position);
             f->newTrail->m_pointArray->insertObject(node, 0);
         }
 

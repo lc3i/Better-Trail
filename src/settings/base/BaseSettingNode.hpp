@@ -1,7 +1,11 @@
+
 #pragma once
 
 #include "Includes.hpp"
 #include "BaseSettingSubNode.hpp"
+#include "SelectGamemodeNode.hpp"
+
+#include <Geode/ui/Button.hpp>
 
 template <string::ConstexprString SeparateId, typename Setting, typename Config>
 class BaseSettingNode : public SettingValueNodeV3<Setting> {
@@ -9,10 +13,11 @@ class BaseSettingNode : public SettingValueNodeV3<Setting> {
 private:
 
     CCNode* m_container = nullptr;
+    SelectGamemodeNode* m_gamemodeSelector = nullptr;
     std::vector<BaseSettingSubNode<Config>*> m_p1Nodes;
     std::vector<BaseSettingSubNode<Config>*> m_p2Nodes;
 
-    bool init(std::shared_ptr<Setting> setting, float width) {
+    bool init(std::shared_ptr<Setting> setting, float width, Function<bool(Gamemode)> isDefault) {
         if (!SettingValueNodeV3<Setting>::init(setting, width)) {
             return false;
         }
@@ -26,6 +31,16 @@ private:
         );
 
         this->addChild(m_container);
+
+        m_gamemodeSelector = SelectGamemodeNode::create(
+            [this] {
+                this->updateState(nullptr);
+            },
+            std::move(isDefault),
+            width
+        );
+
+        m_container->addChild(m_gamemodeSelector);
 
         return true;
     }
@@ -64,20 +79,20 @@ private:
         this->setContentHeight(m_container->getContentHeight());
 
         for (auto node : m_p1Nodes) {
-            node->setValue(this->getValue().p1Config);
+            node->setValue(this->getValue().get(true, m_gamemodeSelector->getGamemode(), true));
         }
 
         for (auto node : m_p2Nodes) {
-            node->setValue(this->getValue().p2Config);
+            node->setValue(this->getValue().get(false, m_gamemodeSelector->getGamemode(), true));
         }
     }
 
 public:
 
-    static BaseSettingNode* create(std::shared_ptr<Setting> setting, float width) {
+    static BaseSettingNode* create(std::shared_ptr<Setting> setting, float width, Function<bool(Gamemode)> isDefault) {
         auto ret = new BaseSettingNode<SeparateId, Setting, Config>();
 
-        if (ret->init(setting, width)) {
+        if (ret->init(setting, width, std::move(isDefault))) {
             ret->autorelease();
             return ret;
         }
@@ -92,15 +107,45 @@ public:
 
         for (auto node : m_p1Nodes) {
             m_container->addChild(node);
-            node->setCallback([self = Ref(this)](const Config& config) { auto current = self->getValue(); current.p1Config = config; self->setValue(current, nullptr); });
+
+            node->setCallbacks(
+                [self = Ref(this)](const Config& config) {
+                    auto current = self->getValue();
+                    current.p1Config[self->m_gamemodeSelector->getGamemode()] = config;
+                    self->setValue(current, nullptr);
+                },
+                [self = Ref(this)] {
+                    return self->m_gamemodeSelector->getGamemode();
+                },
+                [self = Ref(this)] {
+                    self->m_gamemodeSelector->updateResetButton();
+                }
+            );
         }
 
         for (auto node : m_p2Nodes) {
             m_container->addChild(node);
-            node->setCallback([self = Ref(this)](const Config& config) { auto current = self->getValue(); current.p2Config = config; self->setValue(current, nullptr); });
+
+            node->setCallbacks(
+                [self = Ref(this)](const Config& config) {
+                    auto current = self->getValue();
+                    current.p2Config[self->m_gamemodeSelector->getGamemode()] = config;
+                    self->setValue(current, nullptr);
+                },
+                [self = Ref(this)] {
+                    return self->m_gamemodeSelector->getGamemode();
+                },
+                [self = Ref(this)] {
+                    self->m_gamemodeSelector->updateResetButton();
+                }
+            );
         }
 
         this->updateState(nullptr);
+    }
+
+    void setResetGamemodeCallback(Function<void(Gamemode)> onResetGamemode) {
+        m_gamemodeSelector->setResetGamemodeCallback(std::move(onResetGamemode));
     }
 
 };

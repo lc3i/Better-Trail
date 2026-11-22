@@ -16,40 +16,26 @@ struct LengthLimitConfig {
     bool operator==(const LengthLimitConfig&) const = default;
 };
 
-using LengthLimit = BaseSettingConfig<LengthLimitConfig, "separate-length-limit">;
-
 template <>
-struct matjson::Serialize<LengthLimit> {
+struct matjson::Serialize<LengthLimitConfig> {
 
-    static matjson::Value toJson(const LengthLimit& value) {
+    static matjson::Value toJson(const LengthLimitConfig& value) {
         auto obj = matjson::Value{};
-        auto sub = matjson::Value{};
 
-        sub["limit"] = value.p1Config.limit;
-
-        obj["p1"] = sub;
-
-        sub = matjson::Value{};
-
-        sub["limit"] = value.p2Config.limit;
-
-        obj["p2"] = sub;
+        obj["limit"] = value.limit;
 
         return obj;
     }
 
-    static Result<LengthLimit> fromJson(const matjson::Value& value) {
-        return Ok(LengthLimit{
-            LengthLimitConfig{
-                static_cast<float>(value["p1"]["limit"].asDouble().unwrapOr(300.f))
-            },
-            LengthLimitConfig{
-                static_cast<float>(value["p2"]["limit"].asDouble().unwrapOr(300.f))
-            }
+    static Result<LengthLimitConfig> fromJson(const matjson::Value& value) {
+        return Ok(LengthLimitConfig{
+            static_cast<float>(value["limit"].asDouble().unwrapOr(300.f))
         });
     }
 
 };
+
+using LengthLimit = BaseSettingConfig<LengthLimitConfig, "separate-length-limit">;
 
 class LengthLimitSetting : public SettingBaseValueV3<LengthLimit> {
 

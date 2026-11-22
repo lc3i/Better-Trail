@@ -17,44 +17,28 @@ struct TrailSizeConfig {
     bool operator==(const TrailSizeConfig&) const = default;
 };
 
-using TrailSize = BaseSettingConfig<TrailSizeConfig, "separate-trail-size">;
-
 template <>
-struct matjson::Serialize<TrailSize> {
+struct matjson::Serialize<TrailSizeConfig> {
 
-    static matjson::Value toJson(const TrailSize& value) {
+    static matjson::Value toJson(const TrailSizeConfig& value) {
         auto obj = matjson::Value{};
-        auto sub = matjson::Value{};
 
-        sub["size"] = value.p1Config.size;
-        sub["enabled"] = value.p1Config.enabled;
-
-        obj["p1"] = sub;
-
-        sub = matjson::Value{};
-
-        sub["size"] = value.p2Config.size;
-        sub["enabled"] = value.p2Config.enabled;
-
-        obj["p2"] = sub;
+        obj["size"] = value.size;
+        obj["enabled"] = value.enabled;
 
         return obj;
     }
 
-    static Result<TrailSize> fromJson(const matjson::Value& value) {
-        return Ok(TrailSize{
-            TrailSizeConfig{
-                static_cast<float>(value["p1"]["size"].asDouble().unwrapOr(10.f)),
-                value["p1"]["enabled"].asBool().unwrapOr(false)
-            },
-            TrailSizeConfig{
-                static_cast<float>(value["p2"]["size"].asDouble().unwrapOr(10.f)),
-                value["p2"]["enabled"].asBool().unwrapOr(false)
-            }
+    static Result<TrailSizeConfig> fromJson(const matjson::Value& value) {
+        return Ok(TrailSizeConfig{
+            static_cast<float>(value["size"].asDouble().unwrapOr(10.f)),
+            value["enabled"].asBool().unwrapOr(false)
         });
     }
 
 };
+
+using TrailSize = BaseSettingConfig<TrailSizeConfig, "separate-trail-size">;
 
 class TrailSizeSetting : public SettingBaseValueV3<TrailSize> {
 

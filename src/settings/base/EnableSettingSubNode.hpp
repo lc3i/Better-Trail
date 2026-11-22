@@ -57,9 +57,12 @@ private:
 
         Super::m_resetSettingButton->setVisible(config.enabled != Config().enabled);
 
-        auto current = this->getMode() == SettingMode::P2 ? getSettingFast<SettingId, Struct>().p2Config : getSettingFast<SettingId, Struct>().p1Config;
+        auto gamemode = Super::m_gamemodeCallback();
+        auto current = this->getMode() == SettingMode::P2 ? getSettingFast<SettingId, Struct>().get(false, gamemode, true) : getSettingFast<SettingId, Struct>().get(true, gamemode, true);
 
         Super::m_nameLabel->setColor(current.enabled != config.enabled ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
+     
+        Super::m_updateCallback();
     }
 
     void setMode(SettingMode mode) override {

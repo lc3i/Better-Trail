@@ -4,6 +4,18 @@
 
 using namespace geode::prelude;
 
+enum Gamemode {
+    Any = 0,
+    Cube = 1,
+    Ship = 2,
+    Ball = 3,
+    Ufo = 4,
+    Wave = 5,
+    Robot = 6,
+    Spider = 7,
+    Swing = 8
+};
+
 template <string::ConstexprString S, typename T>
 const T& getSettingFast() {
     static T value = (
@@ -47,5 +59,19 @@ static void setHookEnabled(std::string_view name, bool enabled) {
             (void)(enabled ? hook->enable() : hook->disable());
             break;
         }
+    }
+}
+
+static std::string_view gamemodeToString(Gamemode gamemode) {
+    switch (gamemode) {
+        default:
+        case Gamemode::Cube: return "Cube";
+        case Gamemode::Ship: return "Ship";
+        case Gamemode::Ball: return "Ball";
+        case Gamemode::Ufo: return "Ufo";
+        case Gamemode::Wave: return "Wave";
+        case Gamemode::Robot: return "Robot";
+        case Gamemode::Spider: return "Spider";
+        case Gamemode::Swing: return "Swing";
     }
 }

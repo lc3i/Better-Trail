@@ -24,8 +24,21 @@ SettingNodeV3* TrailRGBSetting::createNode(float width) {
         TrailRGBConfig
     >::create(
         std::static_pointer_cast<TrailRGBSetting>(shared_from_this()),
-        width
+        width,
+        [](Gamemode gamemode) {
+            const auto& setting = getSettingFast<"trail-rgb", TrailRGB>();
+            return !setting.p1Config.contains(gamemode)
+                && !setting.p2Config.contains(gamemode);
+        }
     );
+
+    ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+        auto setting = getSettingFast<"trail-rgb", TrailRGB>();
+        setting.p1Config.erase(gamemode);
+        setting.p2Config.erase(gamemode);
+        
+        ret->setValue(setting, nullptr);
+    });
 
     std::array<std::vector<BaseSettingSubNode<TrailRGBConfig>*>, 2> nodes;
 
@@ -105,7 +118,9 @@ void TrailRGBPreviewSettingNode::setValue(const TrailRGBConfig& config) {
 
     this->schedule(schedule_selector(TrailRGBPreviewSettingNode::updateRGB));
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().p2Config : getSettingFast<"trail-rgb", TrailRGB>().p1Config;
+    auto gamemode = m_gamemodeCallback();
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().get(false, gamemode, true) : getSettingFast<"trail-rgb", TrailRGB>().get(true, gamemode, true);
+
     this->setEnabled(current.enabled);
 }
 
@@ -180,12 +195,15 @@ void TrailRGBSpeedSettingNode::setValue(const TrailRGBConfig& config) {
     }
 
     m_resetSettingButton->setVisible(config.speed != TrailRGBConfig().speed);
+    auto gamemode = m_gamemodeCallback();
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().p2Config : getSettingFast<"trail-rgb", TrailRGB>().p1Config;
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().get(false, gamemode, true) : getSettingFast<"trail-rgb", TrailRGB>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.speed != config.speed ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
 
     this->setEnabled(current.enabled);
+
+    m_updateCallback();
 }
 
 void TrailRGBSpeedSettingNode::onReset() {
@@ -198,7 +216,8 @@ void TrailRGBSpeedSettingNode::setEnabled(bool enabled) {
     m_label->setOpacity(enabled ? 185 : 80);
     m_input->setEnabled(enabled);
     m_input->getBGSprite()->setOpacity(enabled ? 90 : 45);
-    m_input->getInputNode()->getTextLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getContentLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getPlaceholderLabel()->setOpacity(enabled ? 255 : 110);
     m_slider->setReadOnly(!enabled);
     m_slider->setOpacity(enabled ? 255 : 90);
 }
@@ -269,12 +288,15 @@ void TrailRGBSaturationSettingNode::setValue(const TrailRGBConfig& config) {
     }
 
     m_resetSettingButton->setVisible(config.saturation != TrailRGBConfig().saturation);
-
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().p2Config : getSettingFast<"trail-rgb", TrailRGB>().p1Config;
+    
+    auto gamemode = m_gamemodeCallback();
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-rgb", TrailRGB>().get(false, gamemode, true) : getSettingFast<"trail-rgb", TrailRGB>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.saturation != config.saturation ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
 
     this->setEnabled(current.enabled);
+    
+    m_updateCallback();
 }
 
 void TrailRGBSaturationSettingNode::onReset() {
@@ -287,7 +309,8 @@ void TrailRGBSaturationSettingNode::setEnabled(bool enabled) {
     m_label->setOpacity(enabled ? 185 : 80);
     m_input->setEnabled(enabled);
     m_input->getBGSprite()->setOpacity(enabled ? 90 : 45);
-    m_input->getInputNode()->getTextLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getContentLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getPlaceholderLabel()->setOpacity(enabled ? 255 : 110);
     m_slider->setReadOnly(!enabled);
     m_slider->setOpacity(enabled ? 255 : 90);
 }

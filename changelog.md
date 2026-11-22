@@ -1,3 +1,8 @@
+# v1.1.0
+
+* Ported to v6
+* added support for per gamemode settings...
+
 # v1.0.3
 
 * Fixed forced solid wave trail when main player color is black

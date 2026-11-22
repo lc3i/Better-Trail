@@ -31,6 +31,8 @@ class $modify(ProPlayerObject, PlayerObject) {
         bool didScheduleUpdate = false;
     };
 
+    Gamemode getCurrentGamemode();
+
     bool isCube();
     bool isTrailEnabled(bool = false);
     bool isPointOffscreen(const CCPoint&);
@@ -58,5 +60,7 @@ class $modify(ProPlayerObject, PlayerObject) {
     void resetStreak();
     void togglePlayerScale(bool, bool);
     void switchedToMode(GameObjectType);
+    void toggleFlyMode(bool, bool);    
+    void fadeOutStreak2(float);
 
 };

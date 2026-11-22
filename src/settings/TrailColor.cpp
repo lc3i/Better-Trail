@@ -25,8 +25,21 @@ SettingNodeV3* TrailColorSetting::createNode(float width) {
         TrailColorConfig
     >::create(
         std::static_pointer_cast<TrailColorSetting>(shared_from_this()),
-        width
+        width,
+        [](Gamemode gamemode) {
+            const auto& setting = getSettingFast<"trail-color", TrailColor>();
+            return !setting.p1Config.contains(gamemode)
+                && !setting.p2Config.contains(gamemode);
+        }
     );
+
+    ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+        auto setting = getSettingFast<"trail-color", TrailColor>();
+        setting.p1Config.erase(gamemode);
+        setting.p2Config.erase(gamemode);
+        
+        ret->setValue(setting, nullptr);
+    });
 
     std::array<std::vector<BaseSettingSubNode<TrailColorConfig>*>, 2> nodes;
 
@@ -80,11 +93,14 @@ void TrailColorSettingSubNode::setValue(const TrailColorConfig& config) {
 
     m_resetSettingButton->setVisible(config.color != TrailColorConfig().color);
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-color", TrailColor>().p2Config : getSettingFast<"trail-color", TrailColor>().p1Config;
+    auto gamemode = m_gamemodeCallback();
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-color", TrailColor>().get(false, gamemode, true) : getSettingFast<"trail-color", TrailColor>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.color != config.color ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
 
     this->setEnabled(current.enabled);
+    
+    m_updateCallback();
 }
 
 void TrailColorSettingSubNode::onReset() {

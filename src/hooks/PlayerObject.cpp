@@ -1,18 +1,12 @@
 #include "PlayerObject.hpp"
 
-#include "settings/EnableWaveTrail.hpp"
-#include "settings/EnableShipTrail.hpp"
-#include "settings/EnableUfoTrail.hpp"
-#include "settings/EnableSwingTrail.hpp"
-#include "settings/EnableCubeTrail.hpp"
-#include "settings/EnableBallTrail.hpp"
-#include "settings/EnableRobotTrail.hpp"
-#include "settings/EnableSpiderTrail.hpp"
+#include "settings/EnableTrail.hpp"
 #include "settings/TrailInPlatformer.hpp"
 #include "settings/TrailColor.hpp"
 #include "settings/TrailRGB.hpp"
 #include "settings/SolidWaveTrail.hpp"
 #include "settings/TrailSize.hpp"
+#include "settings/KeepTrailOnDeath.hpp"
 #include "settings/DisablePulse.hpp"
 #include "settings/UseMainPlayerColor.hpp"
 #include "settings/UseSecondaryPlayerColor.hpp"
@@ -27,6 +21,32 @@ ProPlayerObject::Fields::Fields() {
     megahackLoaded = Loader::get()->isModLoaded("absolllute.megahack");
 }
 
+Gamemode ProPlayerObject::getCurrentGamemode() {
+    if (m_isShip) {
+        return Gamemode::Ship;
+    }
+    if (m_isBall) {
+        return Gamemode::Ball;
+    }
+    if (m_isBird) {
+        return Gamemode::Ufo;
+    }
+    if (m_isDart) {
+        return Gamemode::Wave;
+    }
+    if (m_isRobot) {
+        return Gamemode::Robot;
+    }
+    if (m_isSpider) {
+        return Gamemode::Spider;
+    }
+    if (m_isSwing) {
+        return Gamemode::Swing;
+    }
+
+    return Gamemode::Cube;
+}
+
 bool ProPlayerObject::isCube() {
     return !m_isDart
         && !m_isBall
@@ -38,16 +58,11 @@ bool ProPlayerObject::isCube() {
 }
 
 bool ProPlayerObject::isTrailEnabled(bool ignoreWave) {
-    auto player1 = this->isPlayer1();
+    if (m_isDart && ignoreWave) {
+        return false;
+    }
 
-    return (m_isDart && !ignoreWave)
-        || (m_isShip && getSettingFast<"enable-ship-trail", EnableShipTrail>().get(player1))
-        || (m_isBird && getSettingFast<"enable-ufo-trail", EnableUfoTrail>().get(player1))
-        || (m_isSwing && getSettingFast<"enable-swing-trail", EnableSwingTrail>().get(player1))
-        || (m_isRobot && getSettingFast<"enable-robot-trail", EnableRobotTrail>().get(player1))
-        || (m_isSpider && getSettingFast<"enable-spider-trail", EnableSpiderTrail>().get(player1))
-        || (m_isBall && getSettingFast<"enable-ball-trail", EnableBallTrail>().get(player1))
-        || (isCube() && getSettingFast<"enable-cube-trail", EnableCubeTrail>().get(player1));
+    return getSettingFast<"enable-trail", EnableTrail>().get(this->isPlayer1(), this->getCurrentGamemode());
 }
 
 bool ProPlayerObject::isPointOffscreen(const CCPoint& point) {
@@ -92,7 +107,7 @@ void ProPlayerObject::spawnFakeTrail(float fadeOut, CCPoint extraPoint) {
             f->fakeTrail->runAction(CCSequence::create(
                 CCFadeOut::create(fadeOut),
                 CallFuncExt::create([this] {
-                    killFakeTrail();
+                    this->killFakeTrail();
                 }),
                 nullptr
             ));
@@ -102,7 +117,7 @@ void ProPlayerObject::spawnFakeTrail(float fadeOut, CCPoint extraPoint) {
     }
 
     if (f->fakeTrail) {
-        killFakeTrail();
+        this->killFakeTrail();
     }
 
     auto newTrail = HardStreak::create();
@@ -112,7 +127,7 @@ void ProPlayerObject::spawnFakeTrail(float fadeOut, CCPoint extraPoint) {
 
     m_parentLayer->addChild(newTrail, 3);
 
-    copyTrailProperties(newTrail);
+    this->copyTrailProperties(newTrail);
 
     trail->setVisible(false);
 
@@ -138,7 +153,7 @@ void ProPlayerObject::spawnFakeTrail(float fadeOut, CCPoint extraPoint) {
         newTrail->runAction(CCSequence::create(
             CCFadeOut::create(fadeOut),
             CallFuncExt::create([this] {
-                killFakeTrail();
+                this->killFakeTrail();
             }),
             nullptr
         ));
@@ -163,47 +178,55 @@ void ProPlayerObject::justDied() {
         return;
     }
 
-    spawnFakeTrail(0.2f);
+    this->spawnFakeTrail(0.2f);
 }
 
 void ProPlayerObject::applyAllSettings() {
+    if (!this->isVanillaPlayer()) {
+        return;
+    }
+    
     auto f = m_fields.self();
-    auto rgbEnabled = getSettingFast<"trail-rgb", TrailRGB>().get(this->isPlayer1()).enabled;
 
-    if (rgbEnabled && !f->didScheduleUpdate) {
-        schedule(schedule_selector(ProPlayerObject::updateTrailRGB));
-        f->didScheduleUpdate = true;
-    } else if (!rgbEnabled && f->didScheduleUpdate) {
-        unschedule(schedule_selector(ProPlayerObject::updateTrailRGB));
-        f->didScheduleUpdate = false;
+    if (this->isPlayer1()) {
+        auto rgbEnabled = static_cast<bool>(getSettingFast<"trail-rgb", TrailRGB>());
+
+        if (rgbEnabled && !f->didScheduleUpdate) {
+            f->didScheduleUpdate = true;
+            this->schedule(schedule_selector(ProPlayerObject::updateTrailRGB));
+        } else if (!rgbEnabled && f->didScheduleUpdate) {
+            f->didScheduleUpdate = false;
+            this->unschedule(schedule_selector(ProPlayerObject::updateTrailRGB));
+        }
     }
 
-    updateSolidTrail();
-    updateTrailSize();
-    updateRegularTrail();
-    updateParticles();
-    updateNewTrail();
-    updateTrailColor();
+    this->updateSolidTrail();
+    this->updateTrailSize();
+    this->updateRegularTrail();
+    this->updateParticles();
+    this->updateNewTrail();
+    this->updateTrailColor();
 
-    m_waveTrail->setVisible(getSettingFast<"enable-wave-trail", EnableWaveTrail>().get(this->isPlayer1()));
+    m_waveTrail->setVisible(
+        getSettingFast<"enable-trail", EnableTrail>().get(this->isPlayer1(), Gamemode::Wave)
+    );
 
-    copyTrailProperties(f->newTrail);
-
-    f->rgbTime = 0.f;
+    this->copyTrailProperties(f->newTrail);
 }
 
 void ProPlayerObject::updateTrailColor() {
     auto player1 = this->isPlayer1();
+    auto gamemode = this->getCurrentGamemode();
 
-    if (getSettingFast<"trail-rgb", TrailRGB>().get(player1).enabled) {
+    if (getSettingFast<"trail-rgb", TrailRGB>().get(player1, gamemode).enabled) {
         return;
     }
 
     auto f = m_fields.self();
-    const auto& colorConfig = getSettingFast<"trail-color", TrailColor>().get(player1);
-    auto useMain = getSettingFast<"use-main-player-color", UseMainPlayerColor>().get(player1);
-    auto useSecondary = getSettingFast<"use-secondary-player-color", UseSecondaryPlayerColor>().get(player1);
-    auto useGlow = getSettingFast<"use-glow-player-color", UseGlowPlayerColor>().get(player1);
+    const auto& colorConfig = getSettingFast<"trail-color", TrailColor>().get(player1, gamemode);
+    auto useMain = getSettingFast<"use-main-player-color", UseMainPlayerColor>().get(player1, gamemode);
+    auto useSecondary = getSettingFast<"use-secondary-player-color", UseSecondaryPlayerColor>().get(player1, gamemode);
+    auto useGlow = getSettingFast<"use-glow-player-color", UseGlowPlayerColor>().get(player1, gamemode);
 
     if (colorConfig.enabled || useMain || useSecondary || useGlow) {
         if (!f->didSetColor) {
@@ -233,8 +256,9 @@ void ProPlayerObject::updateTrailColor() {
 void ProPlayerObject::updateSolidTrail() {
     auto f = m_fields.self();
     auto player1 = this->isPlayer1();
+    auto gamemode = this->getCurrentGamemode();
 
-    if (getSettingFast<"solid-wave-trail", SolidWaveTrail>().get(player1)) {
+    if (getSettingFast<"solid-wave-trail", SolidWaveTrail>().get(player1, gamemode)) {
         if (!f->didSetSolid) {
             f->didSetSolid = true;
             f->originalBlendFunc = m_waveTrail->getBlendFunc();
@@ -247,17 +271,17 @@ void ProPlayerObject::updateSolidTrail() {
         f->didSetSolid = false;
         m_waveTrail->setBlendFunc(f->originalBlendFunc);
         m_waveTrail->m_isSolid = f->wasSolid;
-    } else if (getSettingFast<"trail-color", TrailColor>().get(player1).enabled && m_waveTrail->getColor() == ccColor3B{0, 0, 0}) {
+    } else if (getSettingFast<"trail-color", TrailColor>().get(player1, gamemode).enabled && m_waveTrail->getColor() == ccColor3B{0, 0, 0}) {
         m_waveTrail->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
         m_waveTrail->m_isSolid = false;
     }
 
-    copyTrailProperties(f->newTrail);
+    this->copyTrailProperties(f->newTrail);
 }
 
 void ProPlayerObject::updateTrailSize() {
     auto f = m_fields.self();
-    const auto& config = getSettingFast<"trail-size", TrailSize>().get(this->isPlayer1());
+    const auto& config = getSettingFast<"trail-size", TrailSize>().get(this->isPlayer1(), this->getCurrentGamemode());
 
     if (config.enabled && config.size != 10.f) {
         if (!f->didSetSize) {
@@ -271,17 +295,17 @@ void ProPlayerObject::updateTrailSize() {
         m_waveTrail->m_waveSize = f->originalSize;
     }
 
-    copyTrailProperties(f->newTrail);
+    this->copyTrailProperties(f->newTrail);
 }
 
 void ProPlayerObject::updateTrailPulse() {
-    if (getSettingFast<"disable-pulse", DisablePulse>().get(this->isPlayer1())) {
+    if (getSettingFast<"disable-pulse", DisablePulse>().get(this->isPlayer1(), this->getCurrentGamemode())) {
         m_waveTrail->m_pulseSize = 1.4f;
     }
 }
 
 void ProPlayerObject::updateRegularTrail() {
-    auto doHide = getSettingFast<"hide-regular-trail", HideRegularTrail>().get(this->isPlayer1()) && isTrailEnabled();
+    auto doHide = getSettingFast<"hide-regular-trail", HideRegularTrail>().get(this->isPlayer1(), this->getCurrentGamemode()) && isTrailEnabled();
 
     if (!doHide) {
         auto f = m_fields.self();
@@ -302,7 +326,7 @@ void ProPlayerObject::updateRegularTrail() {
 }
 
 void ProPlayerObject::updateParticles() {
-    auto doHide = getSettingFast<"hide-particles", HideParticles>().get(this->isPlayer1()) && isTrailEnabled();
+    auto doHide = getSettingFast<"hide-particles", HideParticles>().get(this->isPlayer1(), this->getCurrentGamemode()) && isTrailEnabled();
 
     m_playerGroundParticles->setVisible(!doHide);
     m_trailingParticles->setVisible(!doHide);
@@ -320,14 +344,15 @@ void ProPlayerObject::updateParticles() {
 void ProPlayerObject::updateNewTrail(float dt) {
     auto f = m_fields.self();
     auto player1 = this->isPlayer1();
+    auto gamemode = this->getCurrentGamemode();
 
     if (f->megahackLoaded) {
-        updateTrailColor();
+        this->updateTrailColor();
     }
 
-    if (m_isPlatformer && !getSettingFast<"trail-in-platformer", TrailInPlatformer>().get(player1)) {
+    if (m_isPlatformer && !getSettingFast<"trail-in-platformer", TrailInPlatformer>().get(player1, gamemode)) {
         if (f->fakeTrail) {
-            killFakeTrail();
+            this->killFakeTrail();
         }
 
         if (f->newTrail && f->newTrail->isVisible()) {
@@ -340,7 +365,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
         return;
     }
 
-    auto showTrail = isTrailEnabled(true) && !m_isDead;
+    auto showTrail = this->isTrailEnabled(true) && !m_isDead;
 
     if (f->fakeTrail) {
         f->fakeTrail->m_pulseSize = m_waveTrail->m_pulseSize;
@@ -349,13 +374,13 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
         for (int i = 0; i < pointArray.size() - 1; i++) {
             auto pointNode = pointArray[i];
-            if (isPointOffscreen(pointNode->m_point) && isPointOffscreen(pointArray[i + 1]->m_point)) {
+            if (this->isPointOffscreen(pointNode->m_point) && this->isPointOffscreen(pointArray[i + 1]->m_point)) {
                 f->fakeTrail->m_pointArray->removeObject(pointNode, true);
             }
         }
 
         if (f->fakeTrail->m_pointArray->count() <= 0) {
-            killFakeTrail();
+            this->killFakeTrail();
         } else {
             f->fakeTrail->updateStroke(dt);
         }
@@ -363,7 +388,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
     if (!showTrail || m_isHidden) {
         if (f->newTrail && f->newTrail->isVisible()) {
-            spawnFakeTrail(m_isDart ? 0.f : 0.2f, m_isDart ? getPosition() : CCPoint{0, 0});
+            this->spawnFakeTrail(m_isDart ? 0.f : 0.2f, m_isDart ? getPosition() : CCPoint{0, 0});
 
             f->newTrail->setVisible(false);
             f->newTrail->m_drawStreak = false;
@@ -383,7 +408,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
         m_parentLayer->addChild(f->newTrail, 3);
 
-        copyTrailProperties(f->newTrail);
+        this->copyTrailProperties(f->newTrail);
 
         f->wasGoingLeft = m_isGoingLeft;
     }
@@ -403,7 +428,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
         f->newTrail->m_pointArray->removeAllObjects();
         f->newTrail->clear();
 
-        if (getSettingFast<"enable-wave-trail", EnableWaveTrail>().get(player1)) {
+        if (getSettingFast<"enable-trail", EnableTrail>().get(player1, Gamemode::Wave)) {
             for (auto pointNode : CCArrayExt<PointNode*>(m_waveTrail->m_pointArray)) {
                 f->newTrail->addPoint(pointNode->m_point);
             }
@@ -412,9 +437,9 @@ void ProPlayerObject::updateNewTrail(float dt) {
         m_waveTrail->stopStroke();
     }
 
-    CCPoint position = getPosition();
+    auto position = this->getPosition();
 
-    if ((m_isShip || m_isBird) && getSettingFast<"do-offset", DoOffset>().get(player1)) {
+    if ((m_isShip || m_isBird) && getSettingFast<"do-offset", DoOffset>().get(player1, gamemode)) {
         position = m_gameLayer->m_objectLayer->convertToNodeSpaceAR(
             m_vehicleSprite->convertToWorldSpaceAR(
                 (m_isShip ? CCPoint{-6.f, -4.f} : CCPoint{0, -2.45f}) * m_vehicleSize
@@ -427,7 +452,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
     if (f->newTrail->m_pointArray->count() > 0) {
         auto lastPoint = static_cast<PointNode*>(m_isGoingLeft ? f->newTrail->m_pointArray->firstObject() : f->newTrail->m_pointArray->lastObject());
 
-        if (ccpDistance(lastPoint->m_point, position) <= getSettingFast<"point-threshold", PointThreshold>().get(player1).threshold) {
+        if (ccpDistance(lastPoint->m_point, position) <= getSettingFast<"point-threshold", PointThreshold>().get(player1, gamemode).threshold) {
             doAdd = false;
         }
     }
@@ -447,7 +472,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
         f->newTrail->m_currentPoint = position;
     }
 
-    while (f->newTrail->m_pointArray->count() > getSettingFast<"length-limit", LengthLimit>().get(player1).limit) {
+    while (f->newTrail->m_pointArray->count() > getSettingFast<"length-limit", LengthLimit>().get(player1, gamemode).limit) {
         if (m_isGoingLeft) {
             f->newTrail->m_pointArray->removeFirstObject(true);
         } else {
@@ -459,7 +484,7 @@ void ProPlayerObject::updateNewTrail(float dt) {
 
     for (int i = 0; i < pointArray.size() - 1; i++) {
         auto pointNode = pointArray[i];
-        if (isPointOffscreen(pointNode->m_point) && isPointOffscreen(pointArray[i + 1]->m_point)) {
+        if (this->isPointOffscreen(pointNode->m_point) && isPointOffscreen(pointArray[i + 1]->m_point)) {
             f->newTrail->m_pointArray->removeObject(pointNode, true);
         }
     }
@@ -468,8 +493,17 @@ void ProPlayerObject::updateNewTrail(float dt) {
 }
 
 void ProPlayerObject::updateTrailRGB(float dt) {
-    const auto& config = getSettingFast<"trail-rgb", TrailRGB>().get(this->isPlayer1());
+    if (!m_waveTrail) {
+        return;
+    }
 
+    auto player1 = this->isPlayer1();
+    const auto& config = getSettingFast<"trail-rgb", TrailRGB>().get(player1, this->getCurrentGamemode());
+
+    if (player1 && m_gameLayer && m_gameLayer->m_player2) {
+        static_cast<ProPlayerObject*>(m_gameLayer->m_player2)->updateTrailRGB(dt);
+    }
+    
     if (!config.enabled) {
         return;
     }
@@ -500,8 +534,17 @@ void ProPlayerObject::updateTrailRGB(float dt) {
         b * 255
     );
 
+    log::debug("{} 1", this->isPlayer1());
+
+    if (!f->didSetColor) {
+        f->didSetColor = true;
+        f->originalColor = m_waveTrail->getColor();
+    }
+
     m_waveTrail->setColor(color);
 
+    log::debug("{} 2", this->isPlayer1());
+    
     if (f->newTrail) {
         f->newTrail->setColor(color);
     }
@@ -514,36 +557,36 @@ void ProPlayerObject::updateTrailRGB(float dt) {
 void ProPlayerObject::update(float dt) {
     PlayerObject::update(dt);
 
-    if (isVanillaPlayer()) {
-        updateTrailPulse();
-        updateNewTrail(dt);
+    if (this->isVanillaPlayer()) {
+        this->updateTrailPulse();
+        this->updateNewTrail(dt);
     }
 }
 
 void ProPlayerObject::updateStreakBlend(bool p0) {
     PlayerObject::updateStreakBlend(p0);
 
-    if (isVanillaPlayer()) {
+    if (this->isVanillaPlayer()) {
         m_fields->didSetSolid = false;
-        updateSolidTrail();
+        this->updateSolidTrail();
     }
 }
 
 void ProPlayerObject::setupStreak() {
     PlayerObject::setupStreak();
 
-    if (isVanillaPlayer()) {
+    if (this->isVanillaPlayer()) {
         m_fields->didSetSolid = false;
-        updateSolidTrail();
+        this->updateSolidTrail();
     }
 }
 
 void ProPlayerObject::resetStreak() {
     PlayerObject::resetStreak();
 
-    if (isVanillaPlayer()) {
+    if (this->isVanillaPlayer()) {
         m_fields->didSetSolid = false;
-        updateSolidTrail();
+        this->updateSolidTrail();
     }
 
     if (auto newTrail = m_fields->newTrail) {
@@ -552,23 +595,40 @@ void ProPlayerObject::resetStreak() {
         newTrail->setVisible(false);
     }
 
-    killFakeTrail();
+    this->killFakeTrail();
 }
 
 void ProPlayerObject::togglePlayerScale(bool p0, bool p1) {
     PlayerObject::togglePlayerScale(p0, p1);
 
-    if (isVanillaPlayer()) {
+    if (this->isVanillaPlayer()) {
         m_fields->didSetSize = false;
-        updateTrailSize();
+        this->updateTrailSize();
     }
 }
 
 void ProPlayerObject::switchedToMode(GameObjectType p0) {
     PlayerObject::switchedToMode(p0);
 
-    if (isVanillaPlayer()) {
-        updateRegularTrail();
-        updateParticles();
+    if (this->isVanillaPlayer()) {
+        this->applyAllSettings();
+    }
+}
+
+void ProPlayerObject::toggleFlyMode(bool p0, bool p1) {
+    PlayerObject::toggleFlyMode(p0, p1);
+
+    if (this->isVanillaPlayer()) {
+        this->applyAllSettings();
+    }
+}
+
+void ProPlayerObject::fadeOutStreak2(float p0) {
+    if (!this->isVanillaPlayer() || !isTrailEnabled()) {
+        PlayerObject::fadeOutStreak2(p0);
+    }   
+
+    if (!getSettingFast<"keep-trail-on-death", KeepTrailOnDeath>().get(this->isPlayer1(), this->getCurrentGamemode())) {
+        PlayerObject::fadeOutStreak2(p0);
     }
 }

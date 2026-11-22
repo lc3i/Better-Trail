@@ -23,8 +23,21 @@ SettingNodeV3* PointThresholdSetting::createNode(float width) {
         PointThresholdConfig
     >::create(
         std::static_pointer_cast<PointThresholdSetting>(shared_from_this()),
-        width
+        width,
+        [](Gamemode gamemode) {
+            const auto& setting = getSettingFast<"point-threshold", PointThreshold>();
+            return !setting.p1Config.contains(gamemode)
+                && !setting.p2Config.contains(gamemode);
+        }
     );
+
+    ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+        auto setting = getSettingFast<"point-threshold", PointThreshold>();
+        setting.p1Config.erase(gamemode);
+        setting.p2Config.erase(gamemode);
+        
+        ret->setValue(setting, nullptr);
+    });
 
     std::array<std::vector<BaseSettingSubNode<PointThresholdConfig>*>, 2> nodes;
 
@@ -98,9 +111,12 @@ void PointThresholdSettingNode::setValue(const PointThresholdConfig& config) {
 
     m_resetSettingButton->setVisible(config.threshold != PointThresholdConfig().threshold);
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"point-threshold", PointThreshold>().p2Config : getSettingFast<"point-threshold", PointThreshold>().p1Config;
+    auto gamemode = m_gamemodeCallback();
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"point-threshold", PointThreshold>().get(false, gamemode, true) : getSettingFast<"point-threshold", PointThreshold>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.threshold != config.threshold ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
+    
+    m_updateCallback();
 }
 
 void PointThresholdSettingNode::onReset() {

@@ -23,8 +23,21 @@ SettingNodeV3* LengthLimitSetting::createNode(float width) {
         LengthLimitConfig
     >::create(
         std::static_pointer_cast<LengthLimitSetting>(shared_from_this()),
-        width
+        width,
+        [](Gamemode gamemode) {
+            const auto& setting = getSettingFast<"length-limit", LengthLimit>();
+            return !setting.p1Config.contains(gamemode)
+                && !setting.p2Config.contains(gamemode);
+        }
     );
+
+    ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+        auto setting = getSettingFast<"length-limit", LengthLimit>();
+        setting.p1Config.erase(gamemode);
+        setting.p2Config.erase(gamemode);
+        
+        ret->setValue(setting, nullptr);
+    });
 
     std::array<std::vector<BaseSettingSubNode<LengthLimitConfig>*>, 2> nodes;
 
@@ -98,9 +111,12 @@ void LengthLimitSettingNode::setValue(const LengthLimitConfig& config) {
 
     m_resetSettingButton->setVisible(config.limit != LengthLimitConfig().limit);
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"length-limit", LengthLimit>().p2Config : getSettingFast<"length-limit", LengthLimit>().p1Config;
+    auto gamemode = m_gamemodeCallback();        
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"length-limit", LengthLimit>().get(false, gamemode, true) : getSettingFast<"length-limit", LengthLimit>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.limit != config.limit ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
+
+    m_updateCallback();
 }
 
 void LengthLimitSettingNode::onReset() {

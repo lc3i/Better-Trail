@@ -16,40 +16,26 @@ struct PointThresholdConfig {
     bool operator==(const PointThresholdConfig&) const = default;
 };
 
-using PointThreshold = BaseSettingConfig<PointThresholdConfig, "separate-point-threshold">;
-
 template <>
-struct matjson::Serialize<PointThreshold> {
+struct matjson::Serialize<PointThresholdConfig> {
 
-    static matjson::Value toJson(const PointThreshold& value) {
+    static matjson::Value toJson(const PointThresholdConfig& value) {
         auto obj = matjson::Value{};
-        auto sub = matjson::Value{};
 
-        sub["threshold"] = value.p1Config.threshold;
-
-        obj["p1"] = sub;
-
-        sub = matjson::Value{};
-
-        sub["threshold"] = value.p2Config.threshold;
-
-        obj["p2"] = sub;
+        obj["threshold"] = value.threshold;
 
         return obj;
     }
 
-    static Result<PointThreshold> fromJson(const matjson::Value& value) {
-        return Ok(PointThreshold{
-            PointThresholdConfig{
-                static_cast<float>(value["p1"]["threshold"].asDouble().unwrapOr(1.f))
-            },
-            PointThresholdConfig{
-                static_cast<float>(value["p2"]["threshold"].asDouble().unwrapOr(1.f))
-            }
+    static Result<PointThresholdConfig> fromJson(const matjson::Value& value) {
+        return Ok(PointThresholdConfig{
+            static_cast<float>(value["threshold"].asDouble().unwrapOr(1.f))
         });
     }
 
 };
+
+using PointThreshold = BaseSettingConfig<PointThresholdConfig, "separate-point-threshold">;
 
 class PointThresholdSetting : public SettingBaseValueV3<PointThreshold> {
 

@@ -13,7 +13,12 @@ void ProPlayLayer::setupHasCompleted() {
 
 void ProPlayLayer::resetLevel() {
     PlayLayer::resetLevel();
-    this->applyPlayerSettings();
+
+    queueInMainThread([this, selfref = WeakRef(this)] {
+        if (selfref.lock()) {
+            this->applyPlayerSettings();
+        }
+    });
 }
 
 void ProPlayLayer::destroyPlayer(PlayerObject* p0, GameObject* p1) {

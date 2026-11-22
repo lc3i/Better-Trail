@@ -24,8 +24,21 @@ SettingNodeV3* TrailSizeSetting::createNode(float width) {
         TrailSizeConfig
     >::create(
         std::static_pointer_cast<TrailSizeSetting>(shared_from_this()),
-        width
+        width,
+        [](Gamemode gamemode) {
+            const auto& setting = getSettingFast<"trail-size", TrailSize>();
+            return !setting.p1Config.contains(gamemode)
+                && !setting.p2Config.contains(gamemode);
+        }
     );
+
+    ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+        auto setting = getSettingFast<"trail-size", TrailSize>();
+        setting.p1Config.erase(gamemode);
+        setting.p2Config.erase(gamemode);
+        
+        ret->setValue(setting, nullptr);
+    });
 
     std::array<std::vector<BaseSettingSubNode<TrailSizeConfig>*>, 2> nodes;
 
@@ -108,11 +121,14 @@ void TrailSizeSettingNode::setValue(const TrailSizeConfig& config) {
 
     m_resetSettingButton->setVisible(config.size != TrailSizeConfig().size);
 
-    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-size", TrailSize>().p2Config : getSettingFast<"trail-size", TrailSize>().p1Config;
+    auto gamemode = m_gamemodeCallback();
+    auto current = this->getMode() == SettingMode::P2 ? getSettingFast<"trail-size", TrailSize>().get(false, gamemode, true) : getSettingFast<"trail-size", TrailSize>().get(true, gamemode, true);
 
     m_nameLabel->setColor(current.size != config.size ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
 
     this->setEnabled(current.enabled);
+
+    m_updateCallback();
 }
 
 void TrailSizeSettingNode::onReset() {
@@ -125,7 +141,8 @@ void TrailSizeSettingNode::setEnabled(bool enabled) {
     m_label->setOpacity(enabled ? 185 : 80);
     m_input->setEnabled(enabled);
     m_input->getBGSprite()->setOpacity(enabled ? 90 : 45);
-    m_input->getInputNode()->getTextLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getContentLabel()->setOpacity(enabled ? 255 : 110);
+    m_input->getPlaceholderLabel()->setOpacity(enabled ? 255 : 110);
     m_slider->setReadOnly(!enabled);
     m_slider->setOpacity(enabled ? 255 : 90);
 }

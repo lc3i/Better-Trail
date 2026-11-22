@@ -13,7 +13,7 @@ enum class SettingMode {
     P2
 };
 
-template<typename Config>
+template <typename Config>
 class BaseSettingSubNode : public CCNode {
 
 private:
@@ -27,6 +27,8 @@ protected:
     Button* m_resetSettingButton = nullptr;
     CCLabelBMFont* m_nameLabel = nullptr;
     SettingCallback<Config> m_callback;
+    Function<Gamemode()> m_gamemodeCallback;
+    Function<void()> m_updateCallback;
     SettingMode m_mode = SettingMode::Single;
     Config m_config;
     std::string m_name;
@@ -130,8 +132,14 @@ public:
         m_mode = mode;
     }
 
-    void setCallback(SettingCallback<Config> callback) {
+    void setCallbacks(
+        SettingCallback<Config> callback,
+        Function<Gamemode()> gamemodeCallback,
+        Function<void()> updateCallback
+    ) {
         m_callback = std::move(callback);
+        m_gamemodeCallback = std::move(gamemodeCallback);
+        m_updateCallback = std::move(updateCallback);
     }
 
 };

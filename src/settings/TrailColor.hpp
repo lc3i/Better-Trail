@@ -16,44 +16,28 @@ struct TrailColorConfig {
     bool operator==(const TrailColorConfig&) const = default;
 };
 
-using TrailColor = BaseSettingConfig<TrailColorConfig, "separate-trail-color">;
-
 template <>
-struct matjson::Serialize<TrailColor> {
+struct matjson::Serialize<TrailColorConfig> {
 
-    static matjson::Value toJson(const TrailColor& value) {
+    static matjson::Value toJson(const TrailColorConfig& value) {
         auto obj = matjson::Value{};
-        auto sub = matjson::Value{};
 
-        sub["color"] = value.p1Config.color;
-        sub["enabled"] = value.p1Config.enabled;
-
-        obj["p1"] = sub;
-
-        sub = matjson::Value{};
-
-        sub["color"] = value.p2Config.color;
-        sub["enabled"] = value.p2Config.enabled;
-
-        obj["p2"] = sub;
+        obj["color"] = value.color;
+        obj["enabled"] = value.enabled;
 
         return obj;
     }
 
-    static Result<TrailColor> fromJson(const matjson::Value& value) {
-        return Ok(TrailColor{
-            TrailColorConfig{
-                ccc3(value["p1"]["color"]["r"].asInt().unwrapOr(255), value["p1"]["color"]["g"].asInt().unwrapOr(255), value["p1"]["color"]["b"].asInt().unwrapOr(255)),
-                value["p1"]["enabled"].asBool().unwrapOr(false)
-            },
-            TrailColorConfig{
-                ccc3(value["p2"]["color"]["r"].asInt().unwrapOr(255), value["p2"]["color"]["g"].asInt().unwrapOr(255), value["p2"]["color"]["b"].asInt().unwrapOr(255)),
-                value["p2"]["enabled"].asBool().unwrapOr(false)
-            }
+    static Result<TrailColorConfig> fromJson(const matjson::Value& value) {
+        return Ok(TrailColorConfig{
+            ccc3(value["color"]["r"].asInt().unwrapOr(255), value["color"]["g"].asInt().unwrapOr(255), value["color"]["b"].asInt().unwrapOr(255)),
+            value["enabled"].asBool().unwrapOr(false)
         });
     }
 
 };
+
+using TrailColor = BaseSettingConfig<TrailColorConfig, "separate-trail-color">;
 
 class TrailColorSetting : public SettingBaseValueV3<TrailColor> {
 

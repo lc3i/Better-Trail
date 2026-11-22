@@ -10,20 +10,55 @@
 
 template <typename Tag, string::ConstexprString SeparateId, bool Default = false>
 struct BoolToggleValue {
-    bool p1Config = Default;
-    bool p2Config = Default;
+    std::unordered_map<Gamemode, bool> p1Config = { { Gamemode::Any, Default }};
+    std::unordered_map<Gamemode, bool> p2Config = { { Gamemode::Any, Default }};
+
+    bool defaultValue = Default;
 
     bool operator==(const BoolToggleValue&) const = default;
 
     explicit operator bool() const {
-        return p1Config || p2Config;
+        for (const auto& [_, config] : p1Config) {
+            if (config) {
+                return true;
+            }
+        }
+
+        for (const auto& [_, config] : p2Config) {
+            if (config) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    const bool& get(bool player1) const {
-        if (player1 || !getSettingFast<SeparateId, bool>()) {
-            return p1Config;
+    const bool& getFor(const std::unordered_map<Gamemode, bool>& config, Gamemode gamemode) const {
+        if (config.contains(gamemode)) {
+            return config.at(gamemode);
         }
-        return p2Config;
+
+        if (config.contains(Gamemode::Any)) {
+            return config.at(Gamemode::Any);
+        } else {
+            return defaultValue;
+        }
+    }
+    
+    const bool& get(bool player1, Gamemode gamemode, bool absolute = false) const {
+        if (absolute) {
+            if (player1) {
+                return this->getFor(p1Config, gamemode);
+            } else {
+                return this->getFor(p2Config, gamemode);
+            }
+        }
+        
+        if (player1 || !getSettingFast<SeparateId, bool>()) {
+            return this->getFor(p1Config, gamemode);
+        }
+        
+        return this->getFor(p2Config, gamemode);
     }
 };
 
@@ -33,17 +68,43 @@ struct matjson::Serialize<BoolToggleValue<Tag, SeparateId, Default>> {
     static matjson::Value toJson(const BoolToggleValue<Tag, SeparateId, Default>& value) {
         auto obj = matjson::Value{};
 
-        obj["p1"] = value.p1Config;
-        obj["p2"] = value.p2Config;
+        obj["p1"] = value.getFor(value.p1Config, Gamemode::Any);
+        obj["p2"] = value.getFor(value.p2Config, Gamemode::Any);
+
+        for (int i = 1; i < 9; i++) {
+            auto gamemode = static_cast<Gamemode>(i);
+
+            if (value.p1Config.contains(gamemode)) {
+                obj[fmt::format("p1-{}", i)] = value.p1Config.at(gamemode);
+            }
+
+            if (value.p2Config.contains(gamemode)) {
+                obj[fmt::format("p2-{}", i)] = value.p2Config.at(gamemode);
+            }
+        }
 
         return obj;
     }
 
     static Result<BoolToggleValue<Tag, SeparateId, Default>> fromJson(const matjson::Value& value) {
-        return Ok(BoolToggleValue<Tag, SeparateId, Default>{
-            value["p1"].asBool().unwrapOr(Default),
-            value["p2"].asBool().unwrapOr(Default)
-        });
+        auto ret = BoolToggleValue<Tag, SeparateId, Default>{
+            { { Gamemode::Any, value["p1"].asBool().unwrapOr(Default) } },
+            { { Gamemode::Any, value["p2"].asBool().unwrapOr(Default) } }
+        };
+
+        for (int i = 1; i < 9; i++) {
+            auto gamemode = static_cast<Gamemode>(i);
+
+            if (value.contains(fmt::format("p1-{}", i))) {
+                ret.p1Config[gamemode] = value[fmt::format("p1-{}", i)].asBool().unwrapOr(Default);
+            }
+
+            if (value.contains(fmt::format("p2-{}", i))) {
+                ret.p2Config[gamemode] = value[fmt::format("p2-{}", i)].asBool().unwrapOr(Default);
+            }
+        }
+
+        return Ok(ret);
     }
 
 };
@@ -83,15 +144,18 @@ private:
 
         m_toggle->toggle(config);
 
-        this->m_resetSettingButton->setVisible(config != Value().p1Config);
+        this->m_resetSettingButton->setVisible(config != Value().p1Config.at(Gamemode::Any));
 
-        auto current = this->getMode() == SettingMode::P2 ? getSettingFast<SettingId, Value>().p2Config : getSettingFast<SettingId, Value>().p1Config;
+        auto gamemode = m_gamemodeCallback();
+        auto current = this->getMode() == SettingMode::P2 ? getSettingFast<SettingId, Value>().get(false, gamemode, true) : getSettingFast<SettingId, Value>().get(true, gamemode, true);
 
         this->m_nameLabel->setColor(current != config ? ccc3(17, 221, 0) : ccc3(255, 255, 255));
+
+        m_updateCallback();
     }
 
     void onReset() override {
-        this->m_config = Value().p1Config;
+        this->m_config = Value().p1Config.at(Gamemode::Any);
         this->m_callback(this->m_config);
     }
 
@@ -114,6 +178,8 @@ public:
 template <string::ConstexprString SettingId, string::ConstexprString SeparateId, string::ConstexprString Name, typename Value>
 class BoolToggleSetting : public SettingBaseValueV3<Value> {
 
+private:
+
 public:
 
     static Result<std::shared_ptr<SettingV3>> parse(const std::string& key, const std::string& modID, const matjson::Value& json) {
@@ -133,8 +199,21 @@ public:
             bool
         >::create(
             std::static_pointer_cast<BoolToggleSetting>(this->shared_from_this()),
-            width
+            width,
+            [](Gamemode gamemode) {
+                const auto& setting = getSettingFast<SettingId, Value>();
+                return !setting.p1Config.contains(gamemode)
+                    && !setting.p2Config.contains(gamemode);
+            }
         );
+
+        ret->setResetGamemodeCallback([ret](Gamemode gamemode) {
+            auto setting = getSettingFast<SettingId, Value>();
+            setting.p1Config.erase(gamemode);
+            setting.p2Config.erase(gamemode);
+            
+            ret->setValue(setting, nullptr);
+        });
 
         std::array<std::vector<BaseSettingSubNode<bool>*>, 2> nodes;
 

@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-alpha.1",
+	"geode": "6.0.0-beta.1",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -8,7 +8,7 @@
 	},
 	"id": "p4vkfr.better_trail",
 	"name": "Better Trail",
-	"version": "v1.0.3",
+	"version": "v1.1.0",
 	"developer": "P4vkFR",
 	"tags": [
 		"gameplay", "offline", "enhancement", "bugfix", "utility", "customization", "cheat"
@@ -20,123 +20,23 @@
 		"geode.node-ids": ">=1.23.3"
 	},
 	"description": "Add a Wave Trail to all gamemodes!",
+	"resources": {
+		"sprites": [
+			"resources/*.png"
+		]
+	},
 	"settings": {
-		"enable-wave-trail-title": {
-			"name": "Enable Wave Trail",
+		"enable-trail-title": {
+			"name": "Enable Gamemode Wave Trail",
 			"type": "title",
-			"description": "Whether to enable the default Wave Trail or not."
+			"description": "Whether to enable the Gamemode Wave Trail or not."
 		},
-		"enable-wave-trail": {
-			"type": "custom:enable-wave-trail",
+		"enable-trail": {
+			"type": "custom:enable-trail",
 			"name": "",
 			"default": ""
 		},
-		"separate-enable-wave-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-ship-trail-title": {
-			"name": "Enable Ship Trail",
-			"type": "title",
-			"description": "Makes it so that the Ship gamemode has a Wave Trail."
-		},
-		"enable-ship-trail": {
-			"type": "custom:enable-ship-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-ship-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-ufo-trail-title": {
-			"name": "Enable UFO Trail",
-			"type": "title",
-			"description": "Makes it so that the UFO gamemode has a Wave Trail."
-		},
-		"enable-ufo-trail": {
-			"type": "custom:enable-ufo-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-ufo-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-swing-trail-title": {
-			"name": "Enable Swing Trail",
-			"type": "title",
-			"description": "Makes it so that the Swing gamemode has a Wave Trail."
-		},
-		"enable-swing-trail": {
-			"type": "custom:enable-swing-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-swing-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-cube-trail-title": {
-			"name": "Enable Cube Trail",
-			"type": "title",
-			"description": "Makes it so that the Cube gamemode has a Wave Trail."
-		},
-		"enable-cube-trail": {
-			"type": "custom:enable-cube-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-cube-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-ball-trail-title": {
-			"name": "Enable Ball Trail",
-			"type": "title",
-			"description": "Makes it so that the Ball gamemode has a Wave Trail."
-		},
-		"enable-ball-trail": {
-			"type": "custom:enable-ball-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-ball-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-robot-trail-title": {
-			"name": "Enable Robot Trail",
-			"type": "title",
-			"description": "Makes it so that the Robot gamemode has a Wave Trail."
-		},
-		"enable-robot-trail": {
-			"type": "custom:enable-robot-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-robot-trail": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"enable-spider-trail-title": {
-			"name": "Enable Spider Trail",
-			"type": "title",
-			"description": "Makes it so that the Spider gamemode has a Wave Trail."
-		},
-		"enable-spider-trail": {
-			"type": "custom:enable-spider-trail",
-			"name": "",
-			"default": ""
-		},
-		"separate-enable-spider-trail": {
+		"separate-enable-trail": {
 			"name": "Separate",
 			"type": "bool",
 			"default": false
@@ -287,6 +187,21 @@
 			"default": ""
 		},
 		"separate-hide-regular-trail": {
+			"name": "Separate",
+			"type": "bool",
+			"default": false
+		},
+		"keep-trail-on-death-title": {
+			"name": "Keep Trail on Death",
+			"type": "title",
+			"description": "Prevents the Wave Trail from fading out on death."
+		},
+		"keep-trail-on-death": {
+			"type": "custom:keep-trail-on-death",
+			"name": "",
+			"default": ""
+		},
+		"separate-keep-trail-on-death": {
 			"name": "Separate",
 			"type": "bool",
 			"default": false

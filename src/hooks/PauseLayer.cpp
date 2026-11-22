@@ -36,12 +36,11 @@ void ProPauseLayer::customSetup() {
     container->addChild(icon);
 
     auto spr = CircleButtonSprite::create(container, CircleBaseColor::Green, CircleBaseSize::Medium);
-    spr->setScale(0.7f);
+    spr->setScale(0.7f * 0.8385f);
 
     auto btn = Button::createWithNode(spr, [](Button*) {
         toggleSettingsPopup();
     });
-    btn->setScale(0.8385f);
     btn->setID("button"_spr);
 
     menu->addChild(btn);

@@ -18,48 +18,30 @@ struct TrailRGBConfig {
     bool operator==(const TrailRGBConfig&) const = default;
 };
 
-using TrailRGB = BaseSettingConfig<TrailRGBConfig, "separate-trail-rgb">;
-
 template <>
-struct matjson::Serialize<TrailRGB> {
+struct matjson::Serialize<TrailRGBConfig> {
 
-    static matjson::Value toJson(const TrailRGB& value) {
+    static matjson::Value toJson(const TrailRGBConfig& value) {
         auto obj = matjson::Value{};
-        auto sub = matjson::Value{};
 
-        sub["speed"] = value.p1Config.speed;
-        sub["saturation"] = value.p1Config.saturation;
-        sub["enabled"] = value.p1Config.enabled;
-
-        obj["p1"] = sub;
-
-        sub = matjson::Value{};
-
-        sub["speed"] = value.p2Config.speed;
-        sub["saturation"] = value.p2Config.saturation;
-        sub["enabled"] = value.p2Config.enabled;
-
-        obj["p2"] = sub;
+        obj["speed"] = value.speed;
+        obj["saturation"] = value.saturation;
+        obj["enabled"] = value.enabled;
 
         return obj;
     }
 
-    static Result<TrailRGB> fromJson(const matjson::Value& value) {
-        return Ok(TrailRGB{
-            TrailRGBConfig{
-                static_cast<float>(value["p1"]["speed"].asDouble().unwrapOr(1.f)),
-                static_cast<float>(value["p1"]["saturation"].asDouble().unwrapOr(1.f)),
-                value["p1"]["enabled"].asBool().unwrapOr(false)
-            },
-            TrailRGBConfig{
-                static_cast<float>(value["p2"]["speed"].asDouble().unwrapOr(1.f)),
-                static_cast<float>(value["p2"]["saturation"].asDouble().unwrapOr(1.f)),
-                value["p2"]["enabled"].asBool().unwrapOr(false)
-            }
+    static Result<TrailRGBConfig> fromJson(const matjson::Value& value) {
+        return Ok(TrailRGBConfig{
+            static_cast<float>(value["speed"].asDouble().unwrapOr(1.f)),
+            static_cast<float>(value["saturation"].asDouble().unwrapOr(1.f)),
+            value["enabled"].asBool().unwrapOr(false)
         });
     }
 
 };
+
+using TrailRGB = BaseSettingConfig<TrailRGBConfig, "separate-trail-rgb">;
 
 class TrailRGBSetting : public SettingBaseValueV3<TrailRGB> {
 

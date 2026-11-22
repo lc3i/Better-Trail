@@ -1,18 +1,12 @@
 #include "Includes.hpp"
 
-#include "settings/EnableWaveTrail.hpp"
-#include "settings/EnableShipTrail.hpp"
-#include "settings/EnableUfoTrail.hpp"
-#include "settings/EnableSwingTrail.hpp"
-#include "settings/EnableCubeTrail.hpp"
-#include "settings/EnableBallTrail.hpp"
-#include "settings/EnableRobotTrail.hpp"
-#include "settings/EnableSpiderTrail.hpp"
+#include "settings/EnableTrail.hpp"
 #include "settings/TrailInPlatformer.hpp"
 #include "settings/TrailColor.hpp"
 #include "settings/TrailRGB.hpp"
 #include "settings/SolidWaveTrail.hpp"
 #include "settings/TrailSize.hpp"
+#include "settings/KeepTrailOnDeath.hpp"
 #include "settings/DisablePulse.hpp"
 #include "settings/UseMainPlayerColor.hpp"
 #include "settings/UseSecondaryPlayerColor.hpp"
@@ -49,20 +43,14 @@ void updateEnabledHooks() {
 }
 
 $on_mod(Loaded) {
-    (void)Mod::get()->registerCustomSettingType("enable-wave-trail", &EnableWaveTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-ship-trail", &EnableShipTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-ufo-trail", &EnableUfoTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-swing-trail", &EnableSwingTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-cube-trail", &EnableCubeTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-ball-trail", &EnableBallTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-robot-trail", &EnableRobotTrailSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("enable-spider-trail", &EnableSpiderTrailSetting::parse);
+    (void)Mod::get()->registerCustomSettingType("enable-trail", &EnableTrailSetting::parse);
     (void)Mod::get()->registerCustomSettingType("trail-in-platformer", &TrailInPlatformerSetting::parse);
     (void)Mod::get()->registerCustomSettingType("trail-color", &TrailColorSetting::parse);
     (void)Mod::get()->registerCustomSettingType("trail-rgb", &TrailRGBSetting::parse);
     (void)Mod::get()->registerCustomSettingType("solid-wave-trail", &SolidWaveTrailSetting::parse);
     (void)Mod::get()->registerCustomSettingType("trail-size", &TrailSizeSetting::parse);
     (void)Mod::get()->registerCustomSettingType("disable-pulse", &DisablePulseSetting::parse);
+    (void)Mod::get()->registerCustomSettingType("keep-trail-on-death", &KeepTrailOnDeathSetting::parse);
     (void)Mod::get()->registerCustomSettingType("use-main-player-color", &UseMainPlayerColorSetting::parse);
     (void)Mod::get()->registerCustomSettingType("use-secondary-player-color", &UseSecondaryPlayerColorSetting::parse);
     (void)Mod::get()->registerCustomSettingType("use-glow-player-color", &UseGlowPlayerColorSetting::parse);
@@ -72,6 +60,14 @@ $on_mod(Loaded) {
     (void)Mod::get()->registerCustomSettingType("length-limit", &LengthLimitSetting::parse);
     (void)Mod::get()->registerCustomSettingType("point-threshold", &PointThresholdSetting::parse);
 
+    if (!Mod::get()->setSavedValue("firtt", true)) {
+        auto setting = getSettingFast<"enable-trail", EnableTrail>();
+        setting.p1Config[Gamemode::Wave] = true;
+        setting.p2Config[Gamemode::Wave] = true;
+        
+        Mod::get()->setSettingValue("enable-trail", setting);
+    }
+    
     listenForAllSettingChanges([](std::string_view, std::shared_ptr<SettingV3>) {
         if (auto pl = PlayLayer::get()) {
             static_cast<ProPlayLayer*>(pl)->applyPlayerSettings();

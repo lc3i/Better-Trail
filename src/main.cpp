@@ -8,9 +8,6 @@
 #include "settings/TrailSize.hpp"
 #include "settings/KeepTrailOnDeath.hpp"
 #include "settings/DisablePulse.hpp"
-#include "settings/UseMainPlayerColor.hpp"
-#include "settings/UseSecondaryPlayerColor.hpp"
-#include "settings/UseGlowPlayerColor.hpp"
 #include "settings/HideRegularTrail.hpp"
 #include "settings/HideParticles.hpp"
 #include "settings/DoOffset.hpp"
@@ -51,9 +48,6 @@ $on_mod(Loaded) {
     (void)Mod::get()->registerCustomSettingType("trail-size", &TrailSizeSetting::parse);
     (void)Mod::get()->registerCustomSettingType("disable-pulse", &DisablePulseSetting::parse);
     (void)Mod::get()->registerCustomSettingType("keep-trail-on-death", &KeepTrailOnDeathSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("use-main-player-color", &UseMainPlayerColorSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("use-secondary-player-color", &UseSecondaryPlayerColorSetting::parse);
-    (void)Mod::get()->registerCustomSettingType("use-glow-player-color", &UseGlowPlayerColorSetting::parse);
     (void)Mod::get()->registerCustomSettingType("hide-regular-trail", &HideRegularTrailSetting::parse);
     (void)Mod::get()->registerCustomSettingType("hide-particles", &HideParticlesSetting::parse);
     (void)Mod::get()->registerCustomSettingType("do-offset", &DoOffsetSetting::parse);

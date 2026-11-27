@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-beta.1",
+	"geode": "6.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -8,7 +8,7 @@
 	},
 	"id": "p4vkfr.better_trail",
 	"name": "Better Trail",
-	"version": "v1.1.0",
+	"version": "v1.1.1",
 	"developer": "P4vkFR",
 	"tags": [
 		"gameplay", "offline", "enhancement", "bugfix", "utility", "customization", "cheat"
@@ -127,51 +127,6 @@
 			"default": ""
 		},
 		"separate-disable-pulse": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"use-main-player-color-title": {
-			"name": "Use Main Player Color",
-			"type": "title",
-			"description": "Whether or not to use the player's main color for the Wave Trail."
-		},
-		"use-main-player-color": {
-			"type": "custom:use-main-player-color",
-			"name": "",
-			"default": ""
-		},
-		"separate-use-main-player-color": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"use-secondary-player-color-title": {
-			"name": "Use Secondary Player Color",
-			"type": "title",
-			"description": "Whether or not to use the player's secondary color for the Wave Trail."
-		},
-		"use-secondary-player-color": {
-			"type": "custom:use-secondary-player-color",
-			"name": "",
-			"default": ""
-		},
-		"separate-use-secondary-player-color": {
-			"name": "Separate",
-			"type": "bool",
-			"default": false
-		},
-		"use-glow-player-color-title": {
-			"name": "Use Glow Player Color",
-			"type": "title",
-			"description": "Whether or not to use the player's glow color for the Wave Trail."
-		},
-		"use-glow-player-color": {
-			"type": "custom:use-glow-player-color",
-			"name": "",
-			"default": ""
-		},
-		"separate-use-glow-player-color": {
 			"name": "Separate",
 			"type": "bool",
 			"default": false

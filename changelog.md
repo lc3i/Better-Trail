@@ -1,3 +1,7 @@
+# v1.1.1
+
+* removed use main color, use secondary color and use glow color settings
+
 # v1.1.0
 
 * Ported to v6

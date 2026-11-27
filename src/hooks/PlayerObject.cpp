@@ -8,9 +8,6 @@
 #include "settings/TrailSize.hpp"
 #include "settings/KeepTrailOnDeath.hpp"
 #include "settings/DisablePulse.hpp"
-#include "settings/UseMainPlayerColor.hpp"
-#include "settings/UseSecondaryPlayerColor.hpp"
-#include "settings/UseGlowPlayerColor.hpp"
 #include "settings/HideRegularTrail.hpp"
 #include "settings/HideParticles.hpp"
 #include "settings/DoOffset.hpp"
@@ -224,30 +221,16 @@ void ProPlayerObject::updateTrailColor() {
 
     auto f = m_fields.self();
     const auto& colorConfig = getSettingFast<"trail-color", TrailColor>().get(player1, gamemode);
-    auto useMain = getSettingFast<"use-main-player-color", UseMainPlayerColor>().get(player1, gamemode);
-    auto useSecondary = getSettingFast<"use-secondary-player-color", UseSecondaryPlayerColor>().get(player1, gamemode);
-    auto useGlow = getSettingFast<"use-glow-player-color", UseGlowPlayerColor>().get(player1, gamemode);
 
-    if (colorConfig.enabled || useMain || useSecondary || useGlow) {
+    if (colorConfig.enabled) {
         if (!f->didSetColor) {
             f->didSetColor = true;
             f->originalColor = m_waveTrail->getColor();
         }
 
         auto gm = GameManager::get();
-        auto color = ccColor3B{};
 
-        if (colorConfig.enabled) {
-            color = colorConfig.color;
-        } else if (useMain) {
-            color = gm->colorForIdx(m_isSecondPlayer ? gm->getPlayerColor2() : gm->getPlayerColor());
-        } else if (useSecondary) {
-            color = gm->colorForIdx(m_isSecondPlayer ? gm->getPlayerColor() : gm->getPlayerColor2());
-        } else if (useGlow) {
-            color = gm->colorForIdx(gm->getPlayerGlowColor());
-        }
-
-        m_waveTrail->setColor(color);
+        m_waveTrail->setColor(colorConfig.color);
     } else if (f->didSetColor) {
         m_waveTrail->setColor(f->originalColor);
     }
